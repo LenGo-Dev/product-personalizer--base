@@ -1,5 +1,5 @@
 import styles from './Product.module.scss';
-import { useState} from 'react';
+import {useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
 import ProductImage from "../ProductImage/ProductImage";
 import ProductForm from '../ProductForm/ProductForm';
@@ -8,11 +8,11 @@ const Product = ({ id, name, title, colors, sizes, basePrice}) => {
   const [currentColor, setCurrentColor] = useState(colors[0]);
   const [currentSize, setCurrentSize] = useState(sizes[0].name);
 
-  const getPrice = () => {
+  const price = useMemo(() => {
     const selectedSize = sizes.find(size => size.name === currentSize);
     const additional = selectedSize ? selectedSize.additionalPrice : 0;
     return basePrice + additional;
-  };
+  }, [basePrice, sizes, currentSize]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -20,7 +20,7 @@ const Product = ({ id, name, title, colors, sizes, basePrice}) => {
       product: title,
       color: currentColor,
       size: currentSize,
-      finalPrice: getPrice(),
+      finalPrice: price,
     });
   };
 
@@ -34,7 +34,7 @@ const Product = ({ id, name, title, colors, sizes, basePrice}) => {
       <div>
         <header>
           <h2 className={styles.name}>{title}</h2>
-          <span className={styles.price}>Price: {getPrice()}$</span>
+          <span className={styles.price}>Price: {price}$</span>
         </header>
         <ProductForm
           title={title}
